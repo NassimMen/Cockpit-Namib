@@ -1,0 +1,248 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><style>:root{color-scheme:light;padding-block:env(safe-area-inset-top,0) env(safe-area-inset-bottom,0)}body{margin:0}[hidden]{display:none!important}</style></head><body><title>Cockpit Namib</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: one-hand phone cockpit, status verdict first, large touch targets, bottom tabs */
+:root{--bg:#e8ebee;--card:#fff;--ink:#0e1726;--mut:#4d5a6d;--line:#cbd2db;--acc:#1b4dd1;--on:#fff;--ok:#0f7a4a;--warn:#a65b00;--bad:#c0182b;
+--head:"Barlow Condensed","Arial Narrow",sans-serif;--body:Barlow,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a101c;--card:#141c2c;--ink:#edf1f7;--mut:#9eabc0;--line:#2a364b;--acc:#7ea2ff;--on:#08101f;--ok:#4cd694;--warn:#ffb54d;--bad:#ff6b78;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a101c;--card:#141c2c;--ink:#edf1f7;--mut:#9eabc0;--line:#2a364b;--acc:#7ea2ff;--on:#08101f;--ok:#4cd694;--warn:#ffb54d;--bad:#ff6b78;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 var(--body)}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 96px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+h1{font:700 24px var(--head);margin:0;letter-spacing:.02em}
+h2{font:600 19px var(--head);margin:0 0 8px}
+small,.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.g{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.g b{display:block;font:700 28px var(--head);font-variant-numeric:tabular-nums}
+.g span{font-size:12px;color:var(--mut)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.verdict{border:3px solid currentColor}
+.verdict strong{display:block;font:700 34px/1.05 var(--head)}
+.verdict p{color:var(--ink);margin:6px 0 0}
+button,.btn{font:600 15px var(--body);min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.p{background:var(--acc);border-color:var(--acc);color:var(--on)}
+button.d{background:var(--bad);border-color:var(--bad);color:var(--on)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.item{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.item>div{flex:1;min-width:0}
+.item:first-child{border-top:0}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--acc);flex:none}
+select,input[type=number]{font:inherit;min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);max-width:100%}
+.tag{font:600 13px var(--head);border:1px solid currentColor;border-radius:4px;padding:1px 6px;white-space:nowrap}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:var(--acc)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav a{flex:1;max-width:112px;text-align:center;padding:16px 2px;text-decoration:none;color:var(--mut);font:600 16px var(--head)}
+nav a[aria-current]{color:var(--acc);box-shadow:inset 0 3px 0 var(--acc)}
+canvas{width:100%;display:block;border-radius:8px;background:var(--bg)}
+pre{white-space:pre-wrap;word-break:break-all;font-size:12px;background:var(--bg);padding:10px;border-radius:8px;max-height:200px;overflow:auto;user-select:all}
+.fc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
+.fc b{display:block;font:700 22px var(--head)}
+#overlay{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;overflow:auto}
+#overlay>div{max-width:420px;width:100%}
+#overlay strong{display:block;font:700 40px/1.05 var(--head);margin-bottom:10px}
+#overlay button{width:100%;min-height:72px;font-size:20px;margin-top:12px}
+#photo{max-height:220px;border-radius:8px;margin-top:8px}
+</style>
+
+<div class="wrap">
+<header><div><h1>Cockpit Namib</h1><small id="clock"></small></div><button class="d" id="sos">SOS</button></header>
+<div id="alerts" aria-live="assertive"></div>
+
+<section data-v="cockpit">
+ <div class="card verdict" id="verdict"></div>
+ <div class="grid" id="gauges"></div>
+ <div class="card"><h2>Prévisions</h2><div class="fc" id="forecast"></div>
+  <div class="row" style="margin-top:10px"><button id="meteo">Charger la météo réelle</button><small id="src">Source : simulation</small></div></div>
+ <div class="card"><h2>Camp : eau et énergie</h2><div id="camp"></div></div>
+ <div class="card"><h2>Scénarios de démonstration</h2><div class="row">
+  <button data-sim="snake">Serpent détecté</button><button data-sim="storm">Orage imminent</button><button data-sim="heat">Canicule</button><button data-sim="fall">Chute</button><button data-sim="reset">Réinitialiser</button></div></div>
+</section>
+
+<section data-v="carte" hidden>
+ <div class="card"><h2>Position et itinéraire</h2><canvas id="map" width="720" height="620"></canvas>
+  <p id="pos"></p><div class="row"><button id="gps">Activer le GPS réel</button><small id="gpsmsg">Position simulée</small></div></div>
+ <div class="card"><h2>Robot QrX16</h2><p id="robot"></p><div class="row">
+  <button data-bot="suit">Me suivre</button><button data-bot="stop">Arrêter</button><button class="p" data-bot="camp">Me ramener au camp</button><button data-bot="heli">Vers l'hélisurface</button></div></div>
+ <div class="card"><h2>Photo de terrain</h2><label class="btn" style="display:inline-block">Prendre une photo<input type="file" accept="image/*" capture="environment" id="cam" hidden></label><img id="photo" alt="Photo de terrain horodatée" hidden><p class="mut" id="photoinfo"></p></div>
+</section>
+
+<section data-v="taches" hidden>
+ <div class="card"><h2>Protocoles du jour</h2><div class="bar"><i id="tbar"></i></div><small id="tsum"></small></div>
+ <div class="card" id="tasks"></div>
+ <div class="card"><h2>Journal de mission</h2><div id="log"></div></div>
+</section>
+
+<section data-v="sortie" hidden>
+ <div class="card"><h2>Préparer la sortie</h2><div class="row">
+  <label>Durée <select id="dur"><option value="4">4 heures</option><option value="12">12 heures</option><option value="48">2 jours</option><option value="96" selected>4 jours</option></select></label>
+  <label>Mode <select id="mode"><option value="mule">Avec QrX16</option><option value="pied">À pied seul</option></select></label></div>
+  <p class="mut" id="need"></p><button class="p" id="scan">Vérifier tout le paquetage (RFID simulé)</button></div>
+ <div class="card verdict" id="go"></div>
+ <div class="card" id="kit"></div>
+</section>
+
+<section data-v="vigilance" hidden>
+ <div class="card verdict" id="vig"></div>
+ <div class="card"><h2>Surveillance automatique</h2><p id="act"></p>
+  <div class="row"><button id="motion">Activer les capteurs de mouvement</button><button class="p" id="test">Tester mes réflexes</button></div>
+  <p class="mut">Sans activité pendant <select id="idle" aria-label="Délai d'inactivité"><option value="20">20 s (démo)</option><option value="300" selected>5 min</option><option value="900">15 min</option></select>, un contrôle se lance. Sans réponse en 20 s, l'alerte passe en SOS.</p></div>
+ <div class="card"><h2>Rapport au QG « Star Command »</h2><p class="mut" id="queue"></p><div class="row"><button id="send">Préparer un rapport</button><button id="copy">Copier</button></div><pre id="report">Aucun rapport pour le moment.</pre></div>
+</section>
+</div>
+
+<nav>
+ <a href="#cockpit">Cockpit</a><a href="#carte">Carte</a><a href="#taches">Tâches</a><a href="#sortie">Sortie</a><a href="#vigilance">Vigilance</a>
+</nav>
+<div id="overlay" hidden><div></div></div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('namib.'+k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem('namib.'+k,JSON.stringify(v))}catch{}};
+const hm=()=>new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+const today=new Date().toDateString();
+
+const base={air:41,hum:12,wind:18,hr:92,core:37.6,water:14,solar:76,batt:68,eol:34};
+let S={...base}, real=false;
+let log=load('log',[]), alerts=[], reports=load('reports',[]);
+function note(t){log.unshift(hm()+'  '+t);log=log.slice(0,30);save('log',log);drawLog()}
+function drawLog(){const el=$('#log');el.textContent='';(log.length?log:['Aucune entrée.']).forEach(t=>{const d=document.createElement('div');d.className='item';d.textContent=t;el.append(d)})}
+
+/* Sound and vibration (allowed only after a user gesture) */
+let ac;addEventListener('pointerdown',()=>{try{ac=ac||new AudioContext();ac.resume()}catch{}});
+function buzz(){try{navigator.vibrate&&navigator.vibrate([300,100,300])}catch{}
+ if(!ac)return;[0,.25,.5].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.15)})}
+function alertUser(id,level,title,text){if(alerts.some(a=>a.id===id))return;alerts.unshift({id,level,title,text});note('ALERTE : '+title);buzz();drawAlerts()}
+function drawAlerts(){const el=$('#alerts');el.textContent='';alerts.forEach(a=>{const c=document.createElement('div');c.className='card verdict '+a.level;c.innerHTML='<strong></strong><p></p>';c.children[0].textContent=a.title;c.children[1].textContent=a.text;const b=document.createElement('button');b.textContent="J'ai compris";b.style.marginTop='8px';b.onclick=()=>{alerts=alerts.filter(x=>x!==a);note('Alerte acquittée : '+a.title);drawAlerts()};c.append(b);el.append(c)})}
+
+/* Heat risk: Stull wet-bulb approximation, outdoor WBGT estimate (globe = air + 12) */
+function wetBulb(T,h){return T*Math.atan(.151977*Math.sqrt(h+8.313659))+Math.atan(T+h)-Math.atan(h-1.676331)+.00391838*h**1.5*Math.atan(.023101*h)-4.686035}
+function risk(){const w=.7*wetBulb(S.air,S.hum)+.2*(S.air+12)+.1*S.air;let n=0;if(w>=28)n++;if(w>=31)n++;if(S.core>=38)n++;if(S.core>=38.5)n+=2;if(S.hr>=110)n++;
+ return{w,n,level:n>=4?2:n>=2?1:0}}
+function drawCockpit(){const r=risk(),v=$('#verdict'),c=['ok','warn','bad'][r.level];v.className='card verdict '+c;
+ v.innerHTML=`<strong>${['Conditions acceptables','Prudence : forte chaleur','Départ à reporter'][r.level]}</strong><p>${['Hydratation régulière, prochain contrôle dans 1 h.','Boire maintenant, limiter l’effort, rester à l’ombre entre 11 h et 16 h.','Risque de coup de chaleur. Ombre, eau, repos et contact avec le QG.'][r.level]}</p>`;
+ const g=[['Air',S.air.toFixed(0)+'°',S.air>=45?'bad':S.air>=38?'warn':''],['Sol',(S.air+23).toFixed(0)+'°',''],['Humidité',S.hum.toFixed(0)+'%',''],['Vent km/h',S.wind.toFixed(0),S.wind>=50?'bad':''],['Pouls bpm',S.hr.toFixed(0),S.hr>=110?'warn':''],['Corps',S.core.toFixed(1)+'°',S.core>=38.5?'bad':S.core>=38?'warn':''],['WBGT estimé',r.w.toFixed(1)+'°',c],['Eau (L)',S.water.toFixed(1),S.water<8?'bad':''],['Batterie',S.batt.toFixed(0)+'%',S.batt<30?'bad':'']];
+ $('#gauges').innerHTML=g.map(x=>`<div class="g"><span>${x[0]}</span><b class="${x[2]}">${x[1]}</b></div>`).join('');
+ $('#camp').innerHTML=[['Panneaux solaires',S.solar],['Éolienne',S.eol],['Batterie du camp',S.batt],['Réserve d’eau (20 L)',S.water*5]].map(x=>`<div>${x[0]} <b>${x[1].toFixed(0)} %</b><div class="bar"><i style="width:${Math.min(100,x[1])}%"></i></div></div>`).join('');
+ if(r.level===2)alertUser('heat','bad','Risque de coup de chaleur','Reportez la sortie. Mettez-vous à l’ombre et buvez.');
+ if(S.water<8)alertUser('water','warn','Réserve d’eau basse','Moins de 8 L au camp.')}
+function drawForecast(d){$('#forecast').innerHTML=d.map(x=>`<div><small>${x[0]}</small><b>${x[1]}°</b><small>${x[2]} km/h</small></div>`).join('')}
+const simFc=[['Auj.',43,22],['J+1',45,31],['J+2',41,48],['J+3',38,19]];
+
+/* Positions in km relative to camp (x east, y north) */
+let origin={lat:-24.7300,lon:15.3000};
+const camp={x:0,y:0},heli={x:-2.2,y:-1.4},route=[camp,{x:1.5,y:1.1},{x:3.4,y:.8},{x:4.6,y:2.9}];
+let me={x:1.5,y:1.1},bot={x:1.3,y:.9},botMode='suit',snake=null;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const bearing=(a,b)=>(Math.atan2(b.x-a.x,b.y-a.y)*180/Math.PI+360)%360;
+function drawMap(){const cv=$('#map'),c=cv.getContext('2d'),css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+ const pts=[camp,heli,me,...route],xs=pts.map(p=>p.x),ys=pts.map(p=>p.y),x0=Math.min(...xs)-.8,x1=Math.max(...xs)+1.6,y0=Math.min(...ys)-.8,y1=Math.max(...ys)+.8;
+ const k=Math.min(720/(x1-x0),620/(y1-y0)),P=p=>[(p.x-x0)*k,620-(p.y-y0)*k];
+ c.clearRect(0,0,720,620);c.strokeStyle=css('--line');c.lineWidth=1;
+ for(let i=Math.ceil(x0);i<x1;i++){c.beginPath();c.moveTo((i-x0)*k,0);c.lineTo((i-x0)*k,620);c.stroke()}
+ for(let i=Math.ceil(y0);i<y1;i++){const y=620-(i-y0)*k;c.beginPath();c.moveTo(0,y);c.lineTo(720,y);c.stroke()}
+ c.strokeStyle=css('--acc');c.lineWidth=4;c.setLineDash([12,8]);c.beginPath();route.forEach((p,i)=>i?c.lineTo(...P(p)):c.moveTo(...P(p)));c.stroke();c.setLineDash([]);
+ const dot=(p,col,t,r=10)=>{const[x,y]=P(p);c.fillStyle=css(col);c.beginPath();c.arc(x,y,r,0,7);c.fill();c.fillStyle=css('--ink');c.font='600 24px Barlow, sans-serif';c.fillText(t,t==='QrX16'?x-40:x+14,t==='QrX16'?y+34:y-8)};
+ dot(camp,'--ink','Camp');dot(heli,'--ok','Hélisurface');dot(route[3],'--acc','Objectif');dot(bot,'--warn','QrX16');dot(me,'--acc','Moi',14);if(snake)dot(snake,'--bad','Serpent');
+ c.fillStyle=css('--mut');c.fillText('Grille : 1 km, nord en haut',14,600);
+ const lat=origin.lat+me.y/111,lon=origin.lon+me.x/(111*Math.cos(origin.lat*Math.PI/180));
+ $('#pos').textContent=`${lat.toFixed(5)}, ${lon.toFixed(5)}. Camp à ${dist(me,camp).toFixed(2)} km, cap ${bearing(me,camp).toFixed(0)}°. Hélisurface à ${dist(me,heli).toFixed(2)} km, cap ${bearing(me,heli).toFixed(0)}°.`;
+ $('#robot').textContent={suit:'Il vous suit',stop:'À l’arrêt',camp:'Retour au camp avec vous (simulé)',heli:'En route vers l’hélisurface (simulé)'}[botMode]+`. Distance : ${(dist(me,bot)*1000).toFixed(0)} m.`}
+function toward(p,t,s){const d=dist(p,t);if(d<=s){p.x=t.x;p.y=t.y;return true}p.x+=(t.x-p.x)/d*s;p.y+=(t.y-p.y)/d*s;return false}
+
+/* Tasks */
+const T=[['Bilan de santé du matin','07:00','Santé'],['Prise de température et pouls','12:00','Santé'],['Nettoyage des panneaux solaires','08:00','Énergie'],['Contrôle de l’éolienne','09:00','Énergie'],['Inventaire de l’eau','10:00','Survie'],['Maintenance du système de survie','15:00','Survie'],['Diagnostic QrX16','16:00','Robot'],['Diagnostic CH2019 et ronde du camp','18:00','Sécurité'],['Protocole scientifique : prélèvements','17:00','Science'],['Bilan de santé du soir','21:00','Santé']].sort((a,b)=>a[1].localeCompare(b[1]));
+let done=load('done',{});if(done.day!==today)done={day:today};
+function drawTasks(){const el=$('#tasks');el.textContent='';const now=hm();let n=0;T.forEach(([name,at,cat])=>{const ok=done[name];if(ok)n++;const l=document.createElement('label');l.className='item';const late=!ok&&at<now;
+ l.innerHTML=`<input type="checkbox" ${ok?'checked':''}><div>${name}<br><small>${at} · ${cat}</small></div><span class="tag ${ok?'ok':late?'bad':''}">${ok?'Fait '+ok:late?'En retard':'À venir'}</span>`;
+ l.firstChild.onchange=e=>{if(e.target.checked){done[name]=hm();note('Tâche validée : '+name)}else{delete done[name];note('Validation annulée : '+name)}save('done',done);drawTasks()};el.append(l)});
+ $('#tbar').style.width=n/T.length*100+'%';$('#tsum').textContent=`${n} sur ${T.length} validées. Remise à zéro chaque jour.`}
+
+/* Sortie kit: [name, charge % or null, drain %/h, connector] */
+const KIT=[['Téléphone cockpit',82,.6,'USB-C'],['Radio VHF',45,1.5,'USB-C'],['Balise de détresse',96,.2,null],['GPS de secours',70,.9,'Micro-USB'],['Lampe frontale',100,.8,'USB-C'],['Panneau solaire pliable',null,0,null],['Câbles USB-C et Micro-USB',null,0,null],['Trousse de secours et kit anti-venin',null,0,null],['Couverture de survie',null,0,null],['Eau',null,0,null],['Rations',null,0,null],['Matériel scientifique',null,0,null]];
+let kit=load('kit',{present:{},charge:{}});
+const hours=()=>+$('#dur').value, days=()=>Math.max(1,Math.ceil(hours()/24));
+const waterNeed=()=>Math.ceil(hours()<=12?hours()*.75:days()*8);
+/* usage factor: devices are duty-cycled on long trips, and a solar panel recharges them */
+function needCharge(k){const h=hours();let use=k[2]*Math.min(h,24)+(h>24?k[2]*(h-24)*.25:0);return Math.min(100,Math.ceil(use+20))}
+function drawKit(){const el=$('#kit');el.textContent='';let issues=[];
+ const cap=$('#mode').value==='mule'?60:18;
+ $('#need').textContent=`Besoin estimé : ${waterNeed()} L d’eau, ${days()*3} rations. Charge utile d’eau ${$('#mode').value==='mule'?'avec la mule':'à pied'} : ${cap} L maximum.`;
+ if(waterNeed()>cap)issues.push(`${waterNeed()} L d’eau dépassent ce que vous pouvez emporter`);
+ KIT.forEach(k=>{const[name,c0,,con]=k,has=!!kit.present[name],ch=c0==null?null:(kit.charge[name]??c0),min=c0==null?0:needCharge(k);const low=ch!=null&&ch<min;
+  if(!has)issues.push(name+' : absent');else if(low)issues.push(`${name} : ${ch} % pour ${min} % requis`);
+  const label=name==='Eau'?`Eau (${waterNeed()} L)`:name==='Rations'?`Rations (${days()*3})`:name;
+  const d=document.createElement('div');d.className='item';d.innerHTML=`<input type="checkbox" aria-label="${label} présent" ${has?'checked':''}><div>${label}${ch!=null?`<br><small>${ch} % (minimum ${min} %)${con?' · '+con:''}</small>`:''}</div><span class="tag ${!has?'':low?'bad':'ok'}">${!has?'Absent':low?'À charger':'Prêt'}</span>`;
+  d.querySelector('input').onchange=e=>{kit.present[name]=e.target.checked;save('kit',kit);drawKit()};
+  if(low){const b=document.createElement('button');b.textContent='Rechargé';b.onclick=()=>{kit.charge[name]=100;save('kit',kit);note(name+' rechargé');drawKit()};d.append(b)}el.append(d)});
+ if(risk().level===2)issues.unshift('Conditions thermiques dangereuses');
+ const g=$('#go');g.className='card verdict '+(issues.length?'bad':'ok');g.innerHTML=`<strong>${issues.length?'Ne pas partir':'Prêt à partir'}</strong><p></p>`;g.lastChild.textContent=issues.length?`${issues.length} point(s) à régler. `+issues.slice(0,3).join(' ; ')+(issues.length>3?'…':''):'Paquetage complet, chargé et adapté à la durée.'}
+$('#scan').onclick=async()=>{KIT.forEach(k=>kit.present[k[0]]=true);let msg='lecture simulée des étiquettes RFID';
+ try{const b=await navigator.getBattery();kit.charge['Téléphone cockpit']=Math.round(b.level*100);msg+=', batterie réelle de cet appareil lue'}catch{}
+ save('kit',kit);note('Paquetage vérifié : '+msg);drawKit()};
+$('#dur').onchange=$('#mode').onchange=drawKit;
+
+/* Vigilance */
+let last=Date.now(),react=load('react',[]),moves=0,motionOn=false,pending=null,fallAt=0,sosOn=false;
+const active=()=>last=Date.now();['pointerdown','keydown','scroll'].forEach(e=>addEventListener(e,active,{passive:true}));
+function overlay(html){const o=$('#overlay');o.hidden=false;o.firstElementChild.innerHTML=html;return o.firstElementChild}
+function close(){$('#overlay').hidden=true;if(pending){clearInterval(pending.t);clearTimeout(pending.w);pending=null}active()}
+function sos(why){close();sosOn=true;botMode='camp';buzz();note('SOS : '+why);makeReport('SOS : '+why);
+ const d=overlay(`<strong class="bad">SOS activé</strong><p></p><p>QrX16 est rappelé (simulation). Aucun message réel n’est transmis : contactez les secours par radio ou balise.</p><button>Je vais bien, annuler le SOS</button>`);
+ d.children[1].textContent=why;d.querySelector('button').onclick=()=>{sosOn=false;botMode='suit';note('SOS annulé');close()}}
+function check(reason){if(pending||sosOn)return;buzz();let left=20;
+ const d=overlay(`<strong>Contrôle de vigilance</strong><p>${reason}</p><p>Appuyez dès que le bouton apparaît. <b id="left">20</b> s</p><div id="slot" style="min-height:90px"></div>`);
+ pending={t:setInterval(()=>{d.querySelector('#left').textContent=--left;if(left<=0)sos('aucune réponse au contrôle de vigilance')},1000)};
+ pending.w=setTimeout(()=>{const b=document.createElement('button');b.className='p';b.textContent='JE SUIS LÀ';const t0=performance.now();b.onclick=()=>{const ms=Math.round(performance.now()-t0);react.push(ms);react=react.slice(-10);save('react',react);note(`Vigilance confirmée, réaction ${ms} ms`);close();drawVig()};d.querySelector('#slot').append(b)},1500+Math.random()*3000)}
+function drawVig(){const lr=react.at(-1),idle=Math.round((Date.now()-last)/1000),slow=lr>1200,v=$('#vig');
+ const score=Math.max(0,Math.min(100,100-(lr?Math.max(0,lr-500)/20:0)-(risk().level*12)));
+ v.className='card verdict '+(score<50?'bad':score<75||slow?'warn':'ok');v.innerHTML=`<strong>Vigilance ${Math.round(score)} / 100</strong><p>${lr?`Dernière réaction : ${lr} ms.`:'Aucun test de réflexe pour le moment.'} Indice indicatif, sans valeur médicale.</p>`;
+ $('#act').textContent=`Dernière activité il y a ${idle} s. Mouvement : ${motionOn?moves+' secousses de marche détectées':'capteurs non activés'}.`}
+$('#test').onclick=()=>check('Test lancé par vous.');
+$('#motion').onclick=async()=>{try{if(window.DeviceMotionEvent?.requestPermission&&await DeviceMotionEvent.requestPermission()!=='granted')throw 0;
+ let got=false;addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;got=true;motionOn=true;const m=Math.hypot(a.x,a.y,a.z);if(m>12.5){moves++;if(!fallAt)active()}if(m>28&&!fallAt){fallAt=Date.now();setTimeout(()=>{fallAt=0;check('Choc violent détecté : possible chute.')},4000)}});
+ setTimeout(()=>{if(!got)$('#motion').textContent='Capteurs indisponibles ici'},1500)}catch{$('#motion').textContent='Capteurs refusés'}};
+function makeReport(why){const r={date:new Date().toISOString(),motif:why||'rapport périodique',position_km:{est:+me.x.toFixed(2),nord:+me.y.toFixed(2)},source:real?'météo réelle':'simulation',environnement:{air_c:+S.air.toFixed(1),humidite:+S.hum.toFixed(0),wbgt:+risk().w.toFixed(1)},physiologie_simulee:{pouls:+S.hr.toFixed(0),temp_corps:+S.core.toFixed(1)},vigilance:{reactions_ms:react.slice(-3),inactif_s:Math.round((Date.now()-last)/1000),mouvements:motionOn?moves:null},taches_validees:Object.keys(done).length-1};
+ reports.push(r);reports=reports.slice(-20);save('reports',reports);drawReport()}
+function drawReport(){$('#queue').textContent=`${reports.length} rapport(s) en file sur cet appareil. Réseau : ${navigator.onLine?'disponible':'hors ligne'}. La liaison satellite n’est pas branchée dans ce prototype.`;if(reports.length)$('#report').textContent=JSON.stringify(reports.at(-1),null,1)}
+$('#send').onclick=()=>makeReport();
+$('#copy').onclick=e=>{const sel=()=>getSelection().selectAllChildren($('#report'));try{navigator.clipboard.writeText($('#report').textContent).then(()=>e.target.textContent='Copié',sel)}catch{sel()}};
+$('#sos').onclick=()=>{const d=overlay('<strong>Déclencher un SOS ?</strong><button class="d">Oui, SOS</button><button>Annuler</button>');const[a,b]=d.querySelectorAll('button');a.onclick=()=>sos('déclenché manuellement');b.onclick=close};
+
+/* Real data when the platform allows it */
+$('#meteo').onclick=async()=>{$('#src').textContent='Chargement…';try{const lat=origin.lat,lon=origin.lon;
+ const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,wind_speed_10m_max&forecast_days=4&timezone=auto`);if(!r.ok)throw 0;const j=await r.json();
+ S.air=j.current.temperature_2m;S.hum=j.current.relative_humidity_2m;S.wind=j.current.wind_speed_10m;real=true;
+ drawForecast(j.daily.time.map((t,i)=>[i?'J+'+i:'Auj.',Math.round(j.daily.temperature_2m_max[i]),Math.round(j.daily.wind_speed_10m_max[i])]));$('#src').textContent='Source : Open-Meteo, '+hm();drawCockpit()}catch{$('#src').textContent='Météo réelle inaccessible ici. Source : simulation'}};
+let watching=false;$('#gps').onclick=()=>{if(watching)return;const fail=()=>{$('#gpsmsg').textContent='GPS inaccessible ici. Position simulée';watching=false};if(!navigator.geolocation)return fail();watching=true;$('#gpsmsg').textContent='Recherche du signal…';let first;
+ navigator.geolocation.watchPosition(p=>{const{latitude:a,longitude:o}=p.coords;if(!first){first=true;origin={lat:a,lon:o};Object.assign(me,{x:0,y:0});Object.assign(bot,{x:0,y:0})}else{me.y=(a-origin.lat)*111;me.x=(o-origin.lon)*111*Math.cos(origin.lat*Math.PI/180)}watching='real';$('#gpsmsg').textContent=`GPS réel, précision ${Math.round(p.coords.accuracy)} m. Camp placé au premier point.`;drawMap()},fail,{enableHighAccuracy:true,timeout:10000})};
+$('#cam').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=$('#photo');i.src=URL.createObjectURL(f);i.hidden=false;$('#photoinfo').textContent=`Photo prise à ${hm()}, à ${dist(me,camp).toFixed(2)} km du camp.`;note('Photo de terrain ajoutée')};
+$$('[data-bot]').forEach(b=>b.onclick=()=>{botMode=b.dataset.bot;note('QrX16 : '+b.textContent);drawMap()});
+$$('[data-sim]').forEach(b=>b.onclick=()=>{const s=b.dataset.sim;
+ if(s==='snake'){snake={x:.15,y:.2};alertUser('snake','bad','Serpent près du camp','CH2019 signale un serpent à 250 m au nord-est du camp. N’approchez pas.')}
+ if(s==='storm'){S.wind=64;alertUser('storm','warn','Orage imminent','Rafales à 64 km/h. Arrimez les panneaux et mettez l’éolienne en sécurité.')}
+ if(s==='heat'){Object.assign(S,{air:47,core:38.7,hr:118})}
+ if(s==='fall')check('Choc violent détecté : possible chute (simulation).');
+ if(s==='reset'){S={...base};snake=null;alerts=[];real=false;drawForecast(simFc);$('#src').textContent='Source : simulation';drawAlerts()}
+ drawCockpit();scrollTo(0,0)});
+
+function route_(){const v=$$('[data-v]').some(s=>s.dataset.v===location.hash.slice(1))?location.hash.slice(1):'cockpit';$$('[data-v]').forEach(s=>s.hidden=s.dataset.v!==v);$$('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0);
+ ({cockpit:drawCockpit,carte:drawMap,taches:drawTasks,sortie:drawKit,vigilance:()=>{drawVig();drawReport()}})[v]()}
+addEventListener('hashchange',route_);
+function tick(){$('#clock').textContent=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+', '+hm()+(navigator.onLine?'':', hors ligne')}
+setInterval(()=>{tick();const j=()=>Math.random()-.5;if(!real){S.air+=j()*.2;S.wind=Math.max(0,S.wind+j())}S.hr=Math.max(60,S.hr+j()*2);
+ if(watching!=='real'){if(botMode==='camp'||botMode==='heli'){const t=botMode==='camp'?camp:heli;toward(me,t,.04);Object.assign(bot,me)}else if(botMode==='suit')toward(bot,{x:me.x-.2,y:me.y-.2},.05)}
+ if(!$('[data-v=cockpit]').hidden)drawCockpit();if(!$('[data-v=carte]').hidden)drawMap();if(!$('[data-v=vigilance]').hidden)drawVig();
+ if(Date.now()-last>$('#idle').value*1000&&!document.hidden)check('Aucune activité détectée.')},1000);
+setInterval(()=>makeReport(),900000);
+tick();drawForecast(simFc);drawLog();route_();
+})();
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script></body></html>
