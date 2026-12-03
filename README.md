@@ -17,6 +17,8 @@ puis ouvrir http://localhost:8000. Sur téléphone, héberger en HTTPS (GitHub P
 | Télé-assistance | Inactivité, chute, test de réaction, SOS automatique, rapport QG |
 | Robot | Commandes QrX16 (simulées) |
 
+## Version Android apk est variable pour telecharger
+
 ## Réel ou simulé
 Réel (si l'appareil l'autorise) : GPS, météo Open-Meteo, accéléromètre, batterie, photo, vibration, son, stockage local.
 Simulé : physiologie, CH2019, QrX16, RFID, énergie et eau du camp. Les rapports restent sur l'appareil, aucune liaison QG.
